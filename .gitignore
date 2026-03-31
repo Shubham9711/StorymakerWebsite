@@ -33,6 +33,9 @@ ai-service/outputs/        # Generated AI content (can be large)
 # --- Docker ---
 infra/docker/volumes/
 
+# --- Claude Code ---
+.claude/
+
 # --- IDE ---
 .idea/
 .vscode/settings.json
