@@ -1,0 +1,40 @@
+# =============================================================================
+# StoryMaker AI Service Dependencies
+# =============================================================================
+# Pin exact versions for reproducible Docker builds.
+# Run: pip install -r requirements.txt
+
+# --- Web Framework ---
+fastapi==0.111.0            # Async REST framework with built-in OpenAPI/Swagger
+uvicorn[standard]==0.30.1   # ASGI server (standard includes websocket support)
+python-multipart==0.0.9     # Required for form data / file uploads in FastAPI
+
+# --- Data Validation ---
+pydantic==2.7.4             # Request/response models with strict type validation
+pydantic-settings==2.3.3    # Settings management from .env files
+
+# --- HTTP Client ---
+httpx==0.27.0               # Async HTTP client for calling external APIs
+
+# --- LLM Integrations ---
+openai==1.35.3              # OpenAI GPT models (story generation)
+anthropic==0.30.0           # Anthropic Claude models (alternative LLM)
+
+# --- Security ---
+python-jose[cryptography]==3.3.0   # JWT validation (validates tokens from Spring Boot)
+passlib[bcrypt]==1.7.4             # Password hashing utilities
+
+# --- Async & Concurrency ---
+anyio==4.4.0                # Async primitives (used by FastAPI internals)
+
+# --- Video Generation (uncomment when GPU is available) ---
+# torch==2.3.0              # PyTorch — GPU/CPU tensor operations
+# diffusers==0.29.0         # Hugging Face Diffusers — video diffusion models
+# transformers==4.41.2      # Hugging Face Transformers — LLM model loading
+# accelerate==0.31.0        # Hugging Face Accelerate — multi-GPU support
+# imageio[ffmpeg]==2.34.2   # Video I/O with FFmpeg support
+
+# --- Testing ---
+pytest==8.2.2
+pytest-asyncio==0.23.7
+httpx==0.27.0               # Also used as test client for FastAPI

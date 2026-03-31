@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: storymaker-backend
+  profiles:
+    active: ${SPRING_PROFILE:local}   # Override via env var in Docker/prod
+
+  # --- JPA / Hibernate ---
+  jpa:
+    hibernate:
+      # 'validate' in prod — schema is managed by Flyway, not Hibernate
+      ddl-auto: validate
+    show-sql: false                   # Enable in 'local' profile only
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # --- Flyway DB Migrations ---
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+# --- Application-level config ---
+app:
+  jwt:
+    secret: ${JWT_SECRET}                           # Must be 64+ chars base64
+    expiration-ms: ${JWT_EXPIRATION_MS:900000}      # Default: 15 min
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}  # Default: 7 days
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  ai-service:
+    base-url: ${AI_SERVICE_URL:http://localhost:8000}
+    secret: ${AI_SERVICE_SECRET}                    # Shared secret for inter-service auth
+
+# --- Actuator (health checks for Docker/K8s) ---
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# --- SpringDoc / Swagger ---
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+server:
+  port: 8080
+  error:
+    # Never expose stack traces to clients
+    include-stacktrace: never
+    include-message: always

@@ -1,0 +1,20 @@
+# Local development overrides — NOT committed to git (add to .gitignore if sensitive)
+# This file is safe to commit since it contains no secrets — secrets come from .env
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:storymaker}
+    username: ${POSTGRES_USER:storymaker}
+    password: ${POSTGRES_PASSWORD:storymaker}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5            # Small pool for local dev
+      connection-timeout: 30000
+
+  jpa:
+    show-sql: true                    # Helpful for debugging queries locally
+
+logging:
+  level:
+    com.storymaker: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: INFO

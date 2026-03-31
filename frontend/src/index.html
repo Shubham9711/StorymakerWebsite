@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>StoryMaker</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Security headers via meta tags (backup for environments without Nginx) -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+
+    <!--
+      Content Security Policy:
+      - default-src 'self'            Only load resources from our own origin
+      - script-src 'self'             No inline scripts, no eval()
+      - style-src 'self' 'unsafe-inline'  Tailwind requires inline styles
+      - img-src 'self' data:          Allow data URIs for embedded images
+      - connect-src 'self'            Restrict XHR/fetch to same origin
+      - font-src 'self'               No third-party fonts (Google Fonts etc.)
+      - object-src 'none'             Block Flash/Java plugins entirely
+      - frame-ancestors 'none'        Prevent clickjacking (stronger than X-Frame-Options)
+    -->
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'none';" />
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <!-- Inter font — self-hosted in production for CSP compliance -->
+    <!-- In development you can swap this for a CDN link -->
+  </head>
+  <body class="antialiased">
+    <app-root></app-root>
+  </body>
+</html>

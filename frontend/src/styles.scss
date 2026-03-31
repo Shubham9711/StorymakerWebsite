@@ -1,0 +1,50 @@
+/* =============================================================================
+   Global Styles — StoryMaker
+   Tailwind CSS directives are processed by PostCSS at build time.
+   All component-level styles live in their component .scss files.
+   ============================================================================= */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base resets */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply font-sans text-gray-900 bg-gray-50;
+  }
+
+  /* Ensure focus is always visible for keyboard navigation (accessibility) */
+  :focus-visible {
+    @apply outline-2 outline-primary-500 outline-offset-2;
+  }
+
+  /* Remove focus ring for mouse users */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* Utility classes reused across multiple components */
+@layer components {
+  /* Shared loading spinner — used via class="spinner" */
+  .spinner {
+    @apply animate-spin h-6 w-6 border-2 border-current border-t-transparent rounded-full;
+  }
+
+  /* Consistent card style */
+  .card {
+    @apply bg-white rounded-2xl border border-gray-100 shadow-sm;
+  }
+
+  /* Status badge variants */
+  .badge-completed { @apply bg-green-100 text-green-700; }
+  .badge-processing { @apply bg-yellow-100 text-yellow-700; }
+  .badge-pending    { @apply bg-blue-100 text-blue-700; }
+  .badge-failed     { @apply bg-red-100 text-red-700; }
+}

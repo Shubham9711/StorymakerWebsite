@@ -1,0 +1,120 @@
+<!-- Story List Page -->
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Back to dashboard -->
+    <a routerLink="/dashboard" class="text-sm text-gray-500 hover:text-gray-700 mb-6 inline-block">
+      ← Dashboard
+    </a>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-display font-bold text-gray-900">My Stories</h1>
+        @if (page()) {
+          <p class="text-gray-500 mt-1">{{ page()?.totalElements }} stories generated</p>
+        }
+      </div>
+      <a routerLink="/stories/create"
+        class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        New Story
+      </a>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="flex justify-center py-20">
+        <svg class="animate-spin h-8 w-8 text-primary-600" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+      </div>
+    } @else if (page()?.content?.length === 0) {
+    <!-- Empty state -->
+      <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+        <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <h3 class="text-lg font-semibold text-gray-700 mb-2">No stories yet</h3>
+        <p class="text-gray-500 text-sm mb-6">Generate your first AI story in seconds.</p>
+        <a routerLink="/stories/create" class="px-5 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors">
+          Create Your First Story
+        </a>
+      </div>
+    } @else {
+    <!-- Story cards -->
+      <div class="space-y-4">
+        @for (story of page()?.content; track story.id) {
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700 capitalize">
+                    {{ story.genre }}
+                  </span>
+                  <!-- Status badge -->
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium"
+                    [class]="{
+                      'bg-green-100 text-green-700': story.status === 'COMPLETED',
+                      'bg-yellow-100 text-yellow-700': story.status === 'PROCESSING' || story.status === 'PENDING',
+                      'bg-red-100 text-red-700': story.status === 'FAILED'
+                    }">
+                    {{ story.status }}
+                  </span>
+                </div>
+
+                <h3 class="font-semibold text-gray-900 truncate">
+                  {{ story.title || 'Untitled Story' }}
+                </h3>
+                <p class="text-gray-500 text-sm mt-1 line-clamp-2">{{ story.prompt }}</p>
+                <p class="text-gray-400 text-xs mt-2">{{ story.createdAt | date:'medium' }}</p>
+              </div>
+
+              <div class="flex items-center gap-2 flex-shrink-0">
+                @if (story.status === 'COMPLETED') {
+                  <a [routerLink]="['/stories', story.id]"
+                    class="px-3 py-1.5 text-sm text-primary-600 hover:bg-primary-50 rounded-lg transition-colors font-medium">
+                    Read →
+                  </a>
+                }
+                <button (click)="deleteStory(story.id)"
+                  class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (!page()?.first || !page()?.last) {
+        <div class="flex items-center justify-between mt-6">
+          <button
+            (click)="loadPage(currentPage() - 1)"
+            [disabled]="page()?.first"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50 transition-colors">
+            ← Previous
+          </button>
+          <span class="text-sm text-gray-500">
+            Page {{ (page()?.number ?? 0) + 1 }} of {{ page()?.totalPages }}
+          </span>
+          <button
+            (click)="loadPage(currentPage() + 1)"
+            [disabled]="page()?.last"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50 transition-colors">
+            Next →
+          </button>
+        </div>
+      }
+    }
+
+  </div>
+</div>

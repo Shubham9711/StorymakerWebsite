@@ -1,0 +1,135 @@
+version: '3.9'
+
+# =============================================================================
+# StoryMaker — Docker Compose (Production-Ready)
+#
+# Startup order (enforced via depends_on + healthchecks):
+#   1. postgres       (DB must be ready before Spring Boot connects)
+#   2. backend        (Spring Boot runs Flyway migrations on startup)
+#   3. ai-service     (independent; backend calls it, not the other way)
+#   4. frontend       (Nginx must have a backend to proxy /api to)
+#
+# Usage:
+#   docker compose up --build          # First run or after code changes
+#   docker compose up -d               # Detached mode
+#   docker compose logs -f backend     # Tail a specific service
+#   docker compose down -v             # Stop and remove volumes (destroys DB data)
+#   docker compose ps                  # Check health status of all services
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 15
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: storymaker-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB}
+      POSTGRES_USER:     ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"       # Exposed for local DB tools (TablePlus, pgAdmin)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Spring Boot Backend
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: storymaker-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILE:               prod
+      POSTGRES_HOST:                postgres
+      POSTGRES_PORT:                ${POSTGRES_PORT:-5432}
+      POSTGRES_DB:                  ${POSTGRES_DB}
+      POSTGRES_USER:                ${POSTGRES_USER}
+      POSTGRES_PASSWORD:            ${POSTGRES_PASSWORD}
+      JWT_SECRET:                   ${JWT_SECRET}
+      JWT_EXPIRATION_MS:            ${JWT_EXPIRATION_MS:-900000}
+      JWT_REFRESH_EXPIRATION_MS:    ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      FRONTEND_ORIGIN:              ${FRONTEND_ORIGIN:-http://localhost:4200}
+      AI_SERVICE_URL:               http://ai-service:8000
+      AI_SERVICE_SECRET:            ${AI_SERVICE_SECRET}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s     # Spring Boot + Flyway migrations need ~60s on first run
+
+  # ---------------------------------------------------------------------------
+  # Python FastAPI AI Service
+  # ---------------------------------------------------------------------------
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: storymaker-ai
+    restart: unless-stopped
+    environment:
+      AI_SERVICE_SECRET:    ${AI_SERVICE_SECRET}
+      OPENAI_API_KEY:       ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY:    ${ANTHROPIC_API_KEY:-}
+      HUGGINGFACE_API_TOKEN: ${HUGGINGFACE_API_TOKEN:-}
+      USE_DUMMY_AI:         ${USE_DUMMY_AI:-true}
+      STORY_MODEL:          ${STORY_MODEL:-gpt-4o-mini}
+      STORY_MAX_TOKENS:     ${STORY_MAX_TOKENS:-2048}
+      VIDEO_OUTPUT_DIR:     /app/outputs/videos
+      DEBUG:                "false"
+    volumes:
+      - ai_outputs:/app/outputs
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/api/v1/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Angular Frontend (Nginx)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: storymaker-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "4200:80"           # Port 4200 matches local dev expectation
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+# ---------------------------------------------------------------------------
+# Named Volumes — data persists across `docker compose down` (without -v)
+# ---------------------------------------------------------------------------
+volumes:
+  postgres_data:
+    driver: local
+  ai_outputs:
+    driver: local
