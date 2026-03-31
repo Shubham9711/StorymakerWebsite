@@ -89,6 +89,7 @@ services:
       OPENAI_API_KEY:       ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY:    ${ANTHROPIC_API_KEY:-}
       HUGGINGFACE_API_TOKEN: ${HUGGINGFACE_API_TOKEN:-}
+      GOOGLE_API_KEY:       ${GOOGLE_API_KEY:-}
       USE_DUMMY_AI:         ${USE_DUMMY_AI:-true}
       STORY_MODEL:          ${STORY_MODEL:-gpt-4o-mini}
       STORY_MAX_TOKENS:     ${STORY_MAX_TOKENS:-2048}

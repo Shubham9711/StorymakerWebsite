@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     story_model: str = "gpt-4o-mini"
     story_max_tokens: int = 2048
 
+    # --- Google Gemini (for video generation) ---
+    google_api_key: str = ""
+
     # --- Hugging Face (for open-source models) ---
     huggingface_api_token: str = ""
 
